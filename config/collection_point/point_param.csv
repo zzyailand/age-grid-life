@@ -1,0 +1,22 @@
+﻿param_key,param_value,value_type,description,config_version
+FAMILY_POINT_CAP,200,INT,单个家族一次三代结算的点数总产出硬上限。,V0.7.1
+SHOP_OPEN_AFTER_FAMILY_INDEX,2,INT,完成第1个家族结算后开放商店；家族序号>=2时允许购买。,V0.7.1
+BUDGET_CALIB,0.92,FLOAT,商店总价相对均衡玩家第1-12家族累计收入均值的校准系数，预留中位体验余量。,V0.7.1
+REPEAT_FACTOR_OCCURRENCE_2,1.00,FLOAT,同一外观第2次获得（首次重复）转化系数。,V0.7.1
+REPEAT_FACTOR_OCCURRENCE_3,0.70,FLOAT,第3次获得转化系数。,V0.7.1
+REPEAT_FACTOR_OCCURRENCE_4_PLUS,0.45,FLOAT,第4次及以后转化系数（体验下限，不建议继续下调）。,V0.7.1
+OVERFLOW_LEVEL,3,INT,触发满级溢出的传家宝等级。,V0.7.1
+OVERFLOW_POINT_PER_ITEM,18,INT,本次结算中每个达到3级的传家宝发放的溢出点数。,V0.7.1
+COLOR_PRICE_PER_ITEM,20,INT,为一件已购商店展示物解锁第二配色/镀金的价格。,V0.7.1
+COLOR_PURCHASE_LIMIT,PER_SHOP_ITEM_ONCE,ENUM,每件展示物的配色仅可购买一次。,V0.7.1
+RANK_QUALIFY_THRESHOLD_NET,100000000,INT,榜单资格净资产阈值：1亿（单位：游戏内货币）。,V0.7.1
+QUALIFY_BONUS_FAMILY_RANK,20,INT,首次获得家族榜资格的一次性纪念点。,V0.7.1
+QUALIFY_BONUS_FAIR_RANK,30,INT,首次获得公平榜资格的一次性纪念点。,V0.7.1
+POINT_SCOPE,DISPLAY_ONLY,ENUM,仅可兑换展示物/配色；禁止兑换现金、资产、猫爪币、局内资源，不影响任何榜单分数。,V0.7.1
+SCORE_WEIGHT_COMMON,10,INT,收集榜首获分：普通稀有度权重（V0.6 口径；19.19 原型接入）。,V0.7.1
+SCORE_WEIGHT_RARE,30,INT,收集榜首获分：稀有稀有度权重。,V0.7.1
+SCORE_WEIGHT_EPIC,80,INT,收集榜首获分：史诗稀有度权重。,V0.7.1
+SCORE_WEIGHT_LEGENDARY,200,INT,收集榜首获分：传说稀有度权重。,V0.7.1
+SCORE_BONUS_LADDER,0:0;0.25:0.02;0.5:0.05;0.75:0.10;1.0:0.20,STR,类别完成度阶梯加成：完成率:加成率（取达到的最高档，作用于该类首获基础分）。,V0.7.1
+SCORE_SHOP_COMMON_MAX_PRICE,35,INT,商店展示物按价格映射稀有度：≤35 点计为普通。,V0.7.1
+SCORE_SHOP_RARE_MAX_PRICE,65,INT,商店展示物按价格映射稀有度：36–65 点计为稀有，>65 点计为史诗。,V0.7.1

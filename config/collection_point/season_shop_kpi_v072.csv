@@ -1,0 +1,7 @@
+﻿kpi_id,metric,grain,warning_or_trigger,action
+KPI-01,point_balance_p50_p90_p99,account×season,硬核P90连续2赛季>当季货盘总价,增加300-500高价展示件或扩展系列
+KPI-02,earn_spend_ratio,season,持续>1且余额堆积,增加货盘/价格带；<1则补25-60低价件
+KPI-03,sell_through_by_price_band,item×season,高价件零购买或低价件售罄过快,调整档位、件数与排期
+KPI-04,base_collection_completion,account,基础8件集齐率与集齐后点数结余,决定赛季上新速度，不发数值奖励
+KPI-05,cosmetic_equip_rate,item×season,名片/主题/称号实际装备比例,低使用品类减产，高使用品类系列化
+KPI-06,return_pool_conversion,return_event,返场期间兑换率,决定返场频率与是否转为常驻

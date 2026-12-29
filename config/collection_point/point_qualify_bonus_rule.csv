@@ -1,0 +1,3 @@
+﻿bonus_id,rank_type,qualify_condition,threshold_net,amount,grant_frequency,idempotency_template,remark
+qual_bonus_family_rank,FAMILY_RANK,ANY_GENERATION_NET_GTE（任一代退休净资产达标）,100000000,20,ONCE_PER_ACCOUNT_PER_RANK,point:qualify:{account_id}:FAMILY_RANK,家族榜按三代总和结算，但上榜资格沿用“任一代破亿”；纪念点可在任意家族首次达成时发放。
+qual_bonus_fair_rank,FAIR_RANK,GENERATION_1_NET_GTE（仅第一代破亿）,100000000,30,ONCE_PER_ACCOUNT_PER_RANK,point:qualify:{account_id}:FAIR_RANK,公平榜只承认无传承的第一代；第二/三代或家族总分达标均不触发。

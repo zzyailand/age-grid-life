@@ -1,0 +1,23 @@
+﻿target_id,名称,分类,稀有度,解锁条件,归属,heirloom_id,备注
+E-ENDING-01,平凡一生,结局,COMMON,退休净资产 < 500 万,本代,,
+E-ENDING-02,小康之家,结局,COMMON,500 万 ≤ 净资产 < 2000 万,本代,,
+E-ENDING-03,城市中产,结局,RARE,2000 万 ≤ 净资产 < 5000 万,本代,,
+E-ENDING-04,一方富户,结局,RARE,5000 万 ≤ 净资产 < 1 亿,本代,,
+E-ENDING-05,破亿人生,结局,EPIC,1 亿 ≤ 净资产 < 2 亿,本代,,公平榜资格线
+E-ENDING-06,财富自由,结局,EPIC,净资产 ≥ 2 亿,本代,,对应大师段参考线
+C-NPC-01,同桌·林小满,人物,COMMON,NPC-01 好感达 45,账号,,跨家族保留
+C-NPC-02,班主任·陈老师,人物,RARE,NPC-02 好感达 60,账号,,
+C-NPC-03,学长·周野,人物,RARE,NPC-03 好感达 80,账号,,
+C-NPC-04,合伙人·苏晴,人物,EPIC,NPC-04 好感达 100,账号,,
+C-NPC-05,客户·老赵,人物,RARE,NPC-05 好感达 100,账号,,
+C-NPC-06,家人·母亲,人物,COMMON,任意一代退休,账号,,固定好感，保底条目
+C-EVENT-01,高考逆袭,事件,EPIC,S-EXAM-03 判定 6 点,本代,,
+C-EVENT-02,校园创业第一桶金,事件,RARE,S-STARTUP-01 判定≥5 点,本代,,
+C-EVENT-03,引荐贵人,事件,RARE,S-NPC-01 判定≥4 点,本代,,
+C-EVENT-04,平稳退休,事件,COMMON,S-RETIRE-01 选 A,本代,,
+C-EVENT-05,家族档案,事件,RARE,S-LEGACY-01 选 A,账号,,
+C-HEIRLOOM-01,书香门第,传家宝,RARE,上一代退休净资产 ≥ 2000 万,家族,scholar_family,数值复用 heirloom_collection\heirloom_def.csv
+C-HEIRLOOM-02,街坊人脉,传家宝,RARE,上一代退休净资产 ≥ 2000 万,家族,neighbor_network,同上
+C-HEIRLOOM-03,生意经,传家宝,COMMON,上一代退休净资产 ≥ 2000 万,家族,business_manual,同上
+C-HEIRLOOM-04,抗压体质,传家宝,RARE,上一代退休净资产 ≥ 8000 万,家族,pressure_resilience,同上
+C-HEIRLOOM-05,商业眼光,传家宝,EPIC,上一代退休净资产 ≥ 2 亿,家族,commercial_insight,同上

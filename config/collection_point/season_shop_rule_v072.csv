@@ -1,0 +1,15 @@
+﻿rule_key,value,note
+season_alignment,RANK_SEASON,与段位赛季共用season_id和起止时间，收藏侧不单独维护赛季周期
+currency,collection_point,仅使用收藏点数，不开放现金购买
+balance_reset,NEVER,赛季切换不清空点数
+ownership_reset,NEVER,已购外观、图鉴、称号、档案模板永久保留
+base_listing,8_ITEMS_ALWAYS_ON,V0.7.1基础8件常驻，总价430点
+season_listing_size,6_TO_10_ITEMS,每赛季新增赛季展示物数量（初版）
+season_stock_budget_points,800_TO_1200,每赛季货盘总价区间（初版假设，待V0.7.2校准）
+price_bands_points,25-60;80-180;300-500,低/中/高三档，分别承接休闲/均衡/硬核结余
+off_season_handling,ANNUAL_RETURN_POOL,到期进入年度返场池，不永久绝版
+allowed_categories,cosmetic;genealogy_theme;archive_template;memorial_hall;profile_card;title;color_pattern,仅限纯展示与个性化资产
+forbidden_categories,functional_heirloom;stat_buff;economy_boost;save_slot;reroll_or_sl_advantage;rank_power,禁止任何数值、功能传承与存档/SL便利
+gacha_or_random_box,DISABLED,明码标价，不做点数盲盒/随机宝箱
+purchase_idempotency,account_id+season_id+item_id+settlement_id,重复请求不重复扣款/发货
+kpi_review,PER_RANK_SEASON_END,赛季末按season_shop_kpi_v072复核价格带与货盘

@@ -1,0 +1,9 @@
+﻿sort,shop_item_id,display_name,item_type,price,target_family_hint,unlock_condition,purchase_limit,display_resource_key,enabled,config_version,remark
+1,cos_frame_novice,头像框·初出茅庐,头像框,25,2,AFTER_FIRST_FAMILY_SETTLEMENT,ONCE_PER_ACCOUNT,placeholder_shop_cos_frame_novice,TRUE,V0.7.1,无硬性前置购买链；参考模型按价格升序自动购买，正式界面允许购买任意已解锁商品。
+2,cos_title_three_gen,称号·三代同堂,称号,30,3,AFTER_FIRST_FAMILY_SETTLEMENT,ONCE_PER_ACCOUNT,placeholder_shop_cos_title_three_gen,TRUE,V0.7.1,无硬性前置购买链；参考模型按价格升序自动购买，正式界面允许购买任意已解锁商品。
+3,cos_badge_wall,徽章挂件·家风,挂件,35,4,AFTER_FIRST_FAMILY_SETTLEMENT,ONCE_PER_ACCOUNT,placeholder_shop_cos_badge_wall,TRUE,V0.7.1,无硬性前置购买链；参考模型按价格升序自动购买，正式界面允许购买任意已解锁商品。
+4,cos_wall_board,收藏墙底板·旧宅,收藏墙,45,5,AFTER_FIRST_FAMILY_SETTLEMENT,ONCE_PER_ACCOUNT,placeholder_shop_cos_wall_board,TRUE,V0.7.1,无硬性前置购买链；参考模型按价格升序自动购买，正式界面允许购买任意已解锁商品。
+5,cos_frame_family,家族徽记边框,头像框,55,6,AFTER_FIRST_FAMILY_SETTLEMENT,ONCE_PER_ACCOUNT,placeholder_shop_cos_frame_family,TRUE,V0.7.1,无硬性前置购买链；参考模型按价格升序自动购买，正式界面允许购买任意已解锁商品。
+6,cos_display_cabinet,典藏展柜·三代,收藏墙,65,8,AFTER_FIRST_FAMILY_SETTLEMENT,ONCE_PER_ACCOUNT,placeholder_shop_cos_display_cabinet,TRUE,V0.7.1,无硬性前置购买链；参考模型按价格升序自动购买，正式界面允许购买任意已解锁商品。
+7,cos_title_rich,动态称号·富过三代,称号,80,10,AFTER_FIRST_FAMILY_SETTLEMENT,ONCE_PER_ACCOUNT,placeholder_shop_cos_title_rich,TRUE,V0.7.1,无硬性前置购买链；参考模型按价格升序自动购买，正式界面允许购买任意已解锁商品。
+8,cos_wall_panorama,收藏墙全景皮肤,收藏墙,95,12,AFTER_FIRST_FAMILY_SETTLEMENT,ONCE_PER_ACCOUNT,placeholder_shop_cos_wall_panorama,TRUE,V0.7.1,无硬性前置购买链；参考模型按价格升序自动购买，正式界面允许购买任意已解锁商品。

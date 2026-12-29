@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>年龄走格人生模拟 · 核心循环原型 V3</title>
+<link href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#1A2B4A; --navy-2:#2C436B; --navy-soft:#E8EDF5;
+  --amber:#C8861A; --amber-soft:#F6EBD8;
+  --green:#3E7C59; --green-soft:#E4F0EA;
+  --red:#A8483A; --red-soft:#F6E6E3;
+  --purple:#6E5A8E; --purple-soft:#ECE8F2;
+  --bg:#F3F5F8; --card:#FFFFFF; --line:#E3E8EF;
+  --text:#1F2A3D; --muted:#6B7686; --gold:#B8860B;
+  --shadow:0 2px 10px rgba(26,43,74,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:#DDE3EC;font-family:'Noto Sans SC',system-ui,sans-serif;color:var(--text);font-size:14px}
+body{padding:14px 0 86px}
+.phone{max-width:430px;margin:0 auto;background:var(--bg);min-height:100vh;border-radius:18px;overflow:hidden;box-shadow:0 8px 36px rgba(26,43,74,.18)}
+/* ---------- 顶栏 ---------- */
+.topbar{background:var(--navy);color:#fff;padding:14px 16px 12px}
+.topbar h1{font-size:17px;font-weight:900;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
+.topbar h1 .ver{font-size:10px;background:var(--amber);color:#fff;padding:2px 6px;border-radius:5px;font-weight:700}
+.topbar .sub{font-size:11px;opacity:.75;margin-top:3px}
+.topbar .tools{display:flex;gap:8px;margin-top:10px;align-items:center}
+.topbar input{flex:1;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:8px;padding:7px 10px;font-size:12px;font-family:inherit;outline:none}
+.topbar input::placeholder{color:rgba(255,255,255,.5)}
+.icon-btn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:8px;padding:7px 11px;font-size:12px;font-family:inherit;cursor:pointer}
+/* ---------- 进度条 ---------- */
+.progress{background:#fff;padding:12px 16px 10px;border-bottom:1px solid var(--line)}
+.progress .track{display:flex;gap:3px;align-items:center}
+.dot{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.dot.done{background:var(--navy-2)}
+.dot.cur{background:var(--amber);height:9px}
+.dot.event{background:var(--purple)}
+.dot.event.done{background:var(--purple)}
+.progress .labels{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:5px}
+/* ---------- 卡片 ---------- */
+.content{padding:14px 14px 20px}
+.card{background:var(--card);border-radius:14px;padding:14px;box-shadow:var(--shadow);margin-bottom:12px}
+.card-title{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.card-title::before{content:'';width:4px;height:14px;background:var(--amber);border-radius:2px}
+/* ---------- 标签 ---------- */
+.tag{display:inline-block;font-size:10.5px;padding:2.5px 8px;border-radius:6px;font-weight:500;line-height:1.5}
+.tag-navy{background:var(--navy-soft);color:var(--navy)}
+.tag-amber{background:var(--amber-soft);color:var(--amber)}
+.tag-green{background:var(--green-soft);color:var(--green)}
+.tag-red{background:var(--red-soft);color:var(--red)}
+.tag-purple{background:var(--purple-soft);color:var(--purple)}
+.tag-gray{background:#EEF1F5;color:var(--muted)}
+/* ---------- 格子卡 ---------- */
+.grid-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.age-big{font-size:30px;font-weight:900;color:var(--navy);line-height:1}
+.age-big small{font-size:12px;color:var(--muted);font-weight:500;margin-left:4px}
+.grid-tags{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end}
+.preview{font-size:12.5px;color:var(--muted);line-height:1.7;margin-top:10px;background:var(--bg);border-radius:10px;padding:10px 12px;border-left:3px solid var(--navy-2)}
+/* ---------- 事件 ---------- */
+.event-name{font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:7px;margin-bottom:4px}
+.event-log{font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:11px}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:11px;padding:11px 12px;margin-bottom:8px;cursor:pointer;font-family:inherit;transition:all .15s}
+.opt:hover{border-color:var(--navy-2)}
+.opt .opt-text{font-size:12.5px;font-weight:500;line-height:1.55}
+.opt .opt-meta{font-size:10.5px;color:var(--muted);margin-top:6px;display:flex;flex-wrap:wrap;gap:5px}
+.opt.disabled{opacity:.45;cursor:not-allowed;background:var(--bg)}
+.opt.disabled .lock{color:var(--red)}
+.opt.selected{border-color:var(--amber);background:var(--amber-soft)}
+.opt.selected .opt-text::after{content:' ✓';color:var(--amber);font-weight:700}
+/* ---------- 时间分配 ---------- */
+.alloc-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #F0F3F7}
+.alloc-row:last-of-type{border-bottom:none}
+.alloc-name{width:62px;font-size:12.5px;font-weight:500;flex-shrink:0}
+.step-btn{width:30px;height:30px;border-radius:8px;border:1.5px solid var(--line);background:#fff;font-size:17px;font-weight:700;color:var(--navy);cursor:pointer;font-family:inherit;flex-shrink:0;line-height:1}
+.step-btn:active{background:var(--navy-soft)}
+.alloc-val{flex:1;text-align:center;font-size:14px;font-weight:700;color:var(--navy)}
+.alloc-bar{height:5px;background:var(--line);border-radius:3px;margin-top:4px;overflow:hidden}
+.alloc-bar i{display:block;height:100%;background:var(--amber);border-radius:3px;transition:width .2s}
+.alloc-sum{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.alloc-sum .sum-num{font-size:15px;font-weight:900}
+.alloc-sum .sum-num.ok{color:var(--green)}
+.alloc-sum .sum-num.bad{color:var(--red)}
+.preset-row{display:flex;gap:6px;margin-top:8px}
+.preset-btn{flex:1;font-size:11px;padding:7px 4px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer;font-family:inherit}
+/* ---------- 分段选择 ---------- */
+.seg{display:flex;gap:6px}
+.seg button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:9px 4px;font-size:11px;font-family:inherit;cursor:pointer;color:var(--muted);line-height:1.5}
+.seg button.active{border-color:var(--navy);background:var(--navy);color:#fff}
+.seg button b{display:block;font-size:12px;margin-bottom:2px}
+/* ---------- 按钮 ---------- */
+.btn{display:block;width:100%;border:none;border-radius:12px;padding:14px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer}
+.btn-primary{background:var(--navy);color:#fff;box-shadow:0 4px 14px rgba(26,43,74,.25)}
+.btn-amber{background:var(--amber);color:#fff;box-shadow:0 4px 14px rgba(200,134,26,.3)}
+.btn:disabled{background:#C7CED8;color:#fff;box-shadow:none;cursor:not-allowed}
+.btn-ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+/* ---------- 结算明细 ---------- */
+.dice-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.dice{width:42px;height:42px;border-radius:11px;background:var(--navy);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;animation:pop .45s ease}
+.dice small{font-size:8.5px;opacity:.75;font-weight:500}
+.dice .pt{font-size:17px;line-height:1}
+@keyframes pop{0%{transform:scale(.3) rotate(-30deg);opacity:0}70%{transform:scale(1.12) rotate(6deg)}100%{transform:scale(1) rotate(0)}}
+.ledger{margin-top:4px}
+.ledger-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);font-size:12.5px;gap:10px}
+.ledger-item:last-child{border-bottom:none}
+.ledger-item .l{color:var(--text);flex:1;line-height:1.4}
+.ledger-item .v{font-weight:700;white-space:nowrap}
+.v.income{color:var(--green)} .v.expense{color:var(--red)} .v.debt{color:var(--red)}
+.v.refund{color:var(--amber)} .v.promo{color:var(--purple)} .v.neutral{color:var(--muted)}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px}
+.stat-cell{background:var(--bg);border-radius:10px;padding:8px 4px;text-align:center}
+.stat-cell .k{font-size:10px;color:var(--muted)}
+.stat-cell .v{font-size:13px;font-weight:700;color:var(--navy);margin-top:2px}
+.stat-cell .delta{font-size:9.5px;margin-top:1px}
+.delta.up{color:var(--green)} .delta.down{color:var(--red)}
+/* ---------- 目标提示 ---------- */
+.goal-toast{background:var(--green-soft);border:1px solid #BFD9CA;border-radius:10px;padding:9px 12px;margin-bottom:8px;font-size:12px;color:var(--green);font-weight:500;line-height:1.5}
+/* ---------- 底部固定栏 ---------- */
+.bottombar{position:fixed;bottom:0;left:0;right:0;background:var(--navy);display:flex;max-width:430px;margin:0 auto;border-radius:14px 14px 0 0}
+.bb{flex:1;text-align:center;padding:9px 2px;color:#fff}
+.bb .k{font-size:9.5px;opacity:.7}
+.bb .v{font-size:12.5px;font-weight:700;margin-top:2px}
+.bb .v.red{color:#E89B8F} .bb .v.amber{color:#E5B668}
+/* ---------- 弹层 ---------- */
+.modal-mask{position:fixed;inset:0;background:rgba(15,25,42,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50;animation:fade .2s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:380px;max-height:86vh;overflow-y:auto;padding:22px 20px}
+.modal .ending-emoji{font-size:40px;text-align:center}
+.modal h2{text-align:var(--navy);font-size:19px;color:var(--navy);margin:8px 0 4px;text-align:center}
+.modal .ending-id{text-align:center;font-size:10.5px;color:var(--muted);margin-bottom:12px}
+.modal p{font-size:12.5px;color:var(--muted);line-height:1.8;background:var(--bg);border-radius:10px;padding:11px 13px}
+.modal .final-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.modal .fstat{background:var(--navy-soft);border-radius:10px;padding:10px;text-align:center}
+.modal .fstat .k{font-size:10.5px;color:var(--muted)}
+.modal .fstat .v{font-size:14px;font-weight:700;color:var(--navy);margin-top:3px}
+.modal h3{font-size:12.5px;color:var(--navy);margin:14px 0 7px}
+.chip-list{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:10.5px;padding:4px 9px;border-radius:7px;background:var(--purple-soft);color:var(--purple)}
+.chip.gray{background:#EEF1F5;color:var(--muted)}
+/* ---------- 历史抽屉 ---------- */
+.sheet-mask{position:fixed;inset:0;background:rgba(15,25,42,.45);z-index:40}
+.sheet{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:#fff;border-radius:18px 18px 0 0;max-height:75vh;overflow-y:auto;z-index:41;padding:18px 16px 26px}
+.sheet-handle{width:38px;height:4px;background:var(--line);border-radius:2px;margin:0 auto 14px}
+.hist-item{border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin-bottom:8px}
+.hist-item .h-top{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--navy)}
+.hist-item .h-body{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.6}
+/* ---------- Toast ---------- */
+.toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:10px;font-size:12px;z-index:99;box-shadow:0 6px 20px rgba(0,0,0,.25);animation:fade .2s;max-width:88%;text-align:center}
+.notice{background:var(--navy-soft);border-radius:10px;padding:10px 12px;font-size:11.5px;color:var(--navy);line-height:1.7;margin-bottom:12px}
+.hidden{display:none!important}
+/* ---------- 19.17 家族栏 / NPC 好感面板 ---------- */
+.family-bar{background:#fff;padding:9px 16px 8px;border-bottom:1px solid var(--line);font-size:11px;color:var(--muted)}
+.family-bar .fb-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.family-bar .fb-gen{font-weight:900;color:var(--navy);font-size:12.5px}
+.family-bar .fb-total{margin-left:auto;color:var(--navy);font-weight:700}
+.family-bar .fb-heirlooms{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.npc-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #F0F3F7}
+.npc-row:last-child{border-bottom:none}
+.npc-row.off{opacity:.45}
+.npc-name{width:96px;flex-shrink:0;font-size:12px;font-weight:600;color:var(--text);line-height:1.35}
+.npc-name small{display:block;font-size:9.5px;color:var(--muted);font-weight:400}
+.npc-mid{flex:1;min-width:0}
+.npc-bar{height:5px;background:var(--line);border-radius:3px;overflow:hidden}
+.npc-bar i{display:block;height:100%;background:var(--purple);border-radius:3px}
+.npc-meta{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:3px;gap:6px}
+.npc-val{width:52px;text-align:right;flex-shrink:0}
+.npc-val b{font-size:12.5px;color:var(--navy)}
+.npc-fx{font-size:10px;color:var(--green);margin-top:2px;line-height:1.4}
+.npc-fx.none{color:var(--muted)}
+.modal .gen-row{display:flex;justify-content:space-between;align-items:center;background:var(--bg);border-radius:9px;padding:8px 11px;margin-bottom:6px;font-size:12px}
+.modal .gen-row b{color:var(--navy)}
+.modal .gen-row .ok{color:var(--green);font-weight:700}
+.modal .gen-row .no{color:var(--muted)}
+.delta-tag{font-size:10.5px;font-weight:700;color:var(--green)}
+.delta-tag.down{color:var(--red)}
+/* ---------- 19.19 收藏馆 / 三榜 / 商店 ---------- */
+.coll-line{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--text);padding:5px 0;border-bottom:1px dashed #E8EDF3}
+.coll-line:last-child{border-bottom:none}
+.coll-line b{color:var(--navy)}
+.coll-line .pts{color:var(--green);font-weight:700}
+.coll-line .pts.neg{color:var(--red)}
+.coll-cat{display:grid;grid-template-columns:1.35fr .7fr .55fr .75fr .55fr;gap:4px;font-size:10px;color:var(--muted);padding:4px 0;border-bottom:1px solid #F0F3F7;align-items:center}
+.coll-cat.head{font-weight:700;color:var(--navy);border-bottom:1px solid var(--line)}
+.coll-cat span:nth-child(n+2){text-align:right}
+.coll-cat .sub{color:var(--navy);font-weight:700}
+.shop-item{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px}
+.shop-item .si-main{flex:1;min-width:0}
+.shop-item .si-name{font-size:12px;font-weight:700;color:var(--text)}
+.shop-item .si-sub{font-size:10px;color:var(--muted);margin-top:2px}
+.btn-sm{width:auto;display:inline-block;padding:6px 10px;font-size:11px;border-radius:8px;margin:0}
+.cos-grid{display:flex;flex-wrap:wrap;gap:5px}
+.cos-chip{font-size:10px;padding:4px 7px;border-radius:7px;background:#EEF1F5;color:var(--muted)}
+.cos-chip.owned{background:var(--green-soft);color:var(--green)}
+.cos-chip.epic{background:var(--purple-soft);color:var(--purple)}
+.tag-lg{font-size:11px;padding:4px 9px}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="topbar">
+    <h1>年龄走格人生模拟 <span class="ver">V3.2 三代家族 + 收藏闭环</span></h1>
+    <div class="sub">6→60 岁 · 55 格 · 三代传承 · NPC 好感线 · 收藏图鉴/商店/三榜 · 34 表配置驱动</div>
+    <div class="tools">
+      <input id="seedInput" type="number" placeholder="随机种子（同种子可复现）">
+      <button class="icon-btn" id="restartBtn">重开</button>
+      <button class="icon-btn" id="autoBtn">演示</button>
+      <button class="icon-btn" id="histBtn">履历</button>
+      <button class="icon-btn" id="collectBtn">收藏</button>
+    </div>
+  </div>
+
+  <div class="progress">
+    <div class="track" id="progressTrack"></div>
+    <div class="labels"><span>6 岁</span><span>22 岁</span><span>37 岁</span><span>60 岁退休</span></div>
+  </div>
+
+  <div class="family-bar" id="familyBar"></div>
+
+  <div class="content" id="content"></div>
+</div>
+
+<div class="bottombar" id="bottombar"></div>
+
+<script>/*__ENGINE__*/</script>
+<script>/*__COLLECTION__*/</script>
+<script>/*__FAMILY__*/</script>
+<script>
+/* 快照由构建器注入（唯一数据源，来自 configdb 读取的 CSV） */
+const SNAPSHOT = /*__SNAPSHOT__*/{};
+const Engine = AgeGridEngine;
+const Collection = AgeGridCollection;
+const Family = AgeGridFamily;
+
+const ALLOC_KEYS = [
+  {key:'learn', name:'学习'},
+  {key:'job',   name:'打工'},
+  {key:'side',  name:'副业'},
+  {key:'rest',  name:'额外休息'},
+  {key:'social',name:'社交'},
+];
+let family = null;
+let game = null;
+let lastResult = null;   // 最近一次结算结果
+let showResult = false;  // 当前是否停留在结算结果视图
+
+/* ---------- 工具 ---------- */
+function fmtMoney(v){
+  const neg = v < 0; v = Math.abs(v);
+  let t;
+  if (v >= 1e8) t = (v/1e8).toFixed(2)+' 亿';
+  else if (v >= 1e4) t = (v/1e4).toFixed(1)+' 万';
+  else t = Math.round(v).toLocaleString();
+  return (neg?'-':'') + t;
+}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function toast(msg){
+  const el=document.createElement('div');el.className='toast';el.textContent=msg;
+  document.body.appendChild(el);setTimeout(()=>el.remove(),2200);
+}
+function effectTags(o){
+  const tags=[];
+  if(o.现金消耗) tags.push('<span class="tag tag-red">耗 '+fmtMoney(o.现金消耗)+'</span>');
+  if(o.人脉消耗) tags.push('<span class="tag tag-red">耗人脉 '+o.人脉消耗+'</span>');
+  if(o.骰组) tags.push('<span class="tag tag-purple">掷 '+o.骰组+'</span>');
+  if(o.基准额) tags.push('<span class="tag tag-gray">基准 '+fmtMoney(o.基准额)+'</span>');
+  if(o.固定现金) tags.push('<span class="tag '+(o.固定现金>0?'tag-green':'tag-red')+'">现金 '+(o.固定现金>0?'+':'')+fmtMoney(o.固定现金)+'</span>');
+  [['学业','学业'],['人脉增','人脉'],['沟通','沟通'],['创作','创作']].forEach(([k,n])=>{
+    if(o[k]) tags.push('<span class="tag tag-green">'+n+' +'+o[k]+'</span>');
+  });
+  if(o.压力) tags.push('<span class="tag tag-red">压力 '+(o.压力>0?'+':'')+o.压力+'</span>');
+  if(o.解锁) tags.push('<span class="tag tag-amber">解锁 '+o.解锁+'</span>');
+  return tags.join('');
+}
+
+/* ---------- 渲染 ---------- */
+function renderAll(){
+  renderProgress();renderBottom();renderFamilyBar();
+  const c=document.getElementById('content');
+  if(game.state.finished){ c.innerHTML=''; showGenerationEnd(); return; }
+  if(showResult && lastResult){ c.innerHTML=resultHTML(lastResult); bindResult(); return; }
+  c.innerHTML=gridHTML()+eventsHTML()+allocationHTML()+npcHTML()+tierHTML()+settleHTML();
+  bindGrid();
+}
+
+function renderFamilyBar(){
+  const m=family.summary();
+  const bar=document.getElementById('familyBar');
+  const heirlooms=m.heirlooms.filter(h=>h.level>0);
+  const chips=heirlooms.length
+    ? heirlooms.map(h=>`<span class="tag tag-purple">${esc(h.name)} Lv.${h.level}</span>`).join('')
+    : `<span class="tag tag-gray">${m.generation===1?'本代无传家宝（三榜公平）':'暂未获得传家宝'}</span>`;
+  bar.innerHTML=`<div class="fb-top">
+      <span class="fb-gen">家族 #${m.familyNo} · 第 ${m.generation}/${m.maxGen} 代</span>
+      ${m.familyQualified?'<span class="tag tag-amber">家族榜资格</span>':'<span class="tag tag-gray">家族榜待破亿</span>'}
+      ${m.fairQualified?'<span class="tag tag-green">公平榜资格</span>':''}
+      <span class="fb-total">家族累计 ${fmtMoney(m.familyTotal)}</span>
+    </div>
+    <div class="fb-heirlooms">${chips}
+      <span class="tag tag-green">收藏点 ${m.collectionPoints}</span>
+      <span class="tag tag-navy">收集分 ${m.collectionScore.score}</span>
+    </div>`;
+}
+
+function renderProgress(){
+  const track=document.getElementById('progressTrack');
+  const grids=SNAPSHOT.grids;
+  track.innerHTML=grids.map((g,i)=>{
+    let cls='dot';
+    if(i<game.state.ageIndex) cls+=' done';
+    if(i===game.state.ageIndex) cls+=' cur';
+    if(g.特殊事件) cls+=' event';
+    if(i<game.state.ageIndex && g.特殊事件) cls+=' done';
+    return '<span class="'+cls+'"></span>';
+  }).join('');
+}
+
+function renderBottom(){
+  const s=game.state;
+  document.getElementById('bottombar').innerHTML=`
+    <div class="bb"><div class="k">现金</div><div class="v">${fmtMoney(s.cash)}</div></div>
+    <div class="bb"><div class="k">负债</div><div class="v red">${fmtMoney(s.debt)}</div></div>
+    <div class="bb"><div class="k">压力</div><div class="v ${s.pressure>=70?'red':s.pressure>40?'amber':''}">${Math.round(s.pressure)}</div></div>
+    <div class="bb"><div class="k">净资产</div><div class="v">${fmtMoney(s.cash-s.debt)}</div></div>`;
+}
+
+function gridHTML(){
+  const g=game.currentGrid();
+  const stage=SNAPSHOT.stages.find(s=>g.年龄>=s.开始年龄&&g.年龄<=s.结束年龄);
+  const market=SNAPSHOT.markets[g.市场标记];
+  const keyBill=g.关键账单?SNAPSHOT.bills.find(b=>b.账单ID===g.关键账单):null;
+  const typeMap={REGULAR:['tag-gray','常规格'],SPECIAL:['tag-amber','特殊格']};
+  const typeTag=typeMap[g.格类型]||['tag-gray',g.格类型];
+  return `<div class="card">
+    <div class="grid-head">
+      <div class="age-big">${g.年龄}<small>岁</small></div>
+      <div class="grid-tags">
+        <span class="tag tag-navy">${esc(stage.名称)}</span>
+        <span class="tag ${typeTag[0]}">${typeTag[1]}</span>
+        <span class="tag tag-purple">${esc(market.名称)}</span>
+        ${keyBill?'<span class="tag tag-red">关键账单 '+fmtMoney(keyBill.金额)+'</span>':''}
+      </div>
+    </div>
+    <div class="preview">${esc(g.预览文本)}</div>
+  </div>`;
+}
+
+function eventsHTML(){
+  const events=game.currentEvents();
+  if(!events.length) return '';
+  return events.map(ev=>{
+    const opts=SNAPSHOT.options;
+    const optIds=Object.keys(opts).filter(k=>k.startsWith(ev.事件ID+'|')).sort();
+    const chosen=game.state.pending.eventChoices[ev.事件ID];
+    const optHTML=optIds.map(k=>{
+      const o=opts[k];
+      const avail=game.optionAvailability(ev.事件ID,o.选项ID);
+      const sel=chosen===o.选项ID?' selected':'';
+      if(!avail.ok){
+        return `<div class="opt disabled"><div class="opt-text">${esc(o.选项文案)}</div>
+          <div class="opt-meta"><span class="lock">🔒 条件未满足：${esc(avail.reason)}</span></div></div>`;
+      }
+      return `<div class="opt${sel}" data-event="${ev.事件ID}" data-opt="${o.选项ID}">
+        <div class="opt-text">${esc(o.选项文案)}</div>
+        <div class="opt-meta">${effectTags(o)}</div></div>`;
+    }).join('');
+    const pre=ev.前置条件?`<div class="opt-meta" style="margin-bottom:9px"><span class="tag tag-gray">前置：${esc(ev.前置条件)}</span></div>`:'';
+    return `<div class="card">
+      <div class="event-name"><span class="tag tag-purple">特殊事件</span>${esc(ev.名称)}</div>
+      <div class="event-log">${esc(ev.日志文案)}</div>${pre}${optHTML}</div>`;
+  }).join('');
+}
+
+function allocationHTML(){
+  const a=game.state.pending.allocation;
+  const rows=ALLOC_KEYS.map(x=>{
+    const v=a[x.key];
+    return `<div class="alloc-row">
+      <div class="alloc-name">${x.name}</div>
+      <button class="step-btn" data-act="minus" data-key="${x.key}">−</button>
+      <div class="alloc-val"><div>${Math.round(v*100)}%</div><div class="alloc-bar"><i style="width:${v*100}%"></i></div></div>
+      <button class="step-btn" data-act="plus" data-key="${x.key}">+</button>
+    </div>`;
+  }).join('');
+  const sum=Math.round((a.learn+a.job+a.side+a.rest+a.social)*100);
+  return `<div class="card">
+    <div class="card-title">年度时间分配（5% 步进，总和 100%）</div>${rows}
+    <div class="alloc-sum"><span class="tag tag-gray">五项合计</span><span class="sum-num ${sum===100?'ok':'bad'}">${sum}%</span></div>
+    <div class="preset-row">
+      <button class="preset-btn" data-preset="student">学生均衡</button>
+      <button class="preset-btn" data-preset="adult">职场均衡</button>
+      <button class="preset-btn" data-preset="rest">全力休息</button>
+    </div>
+  </div>`;
+}
+
+function npcFxDesc(tier){
+  if(!tier) return '';
+  const p=[];
+  if(tier.学业年增) p.push('学业 +'+tier.学业年增+'/年');
+  if(tier.判定骰点加成) p.push('判定骰点 +'+tier.判定骰点加成+'（'+String(tier.判定事件||'').split(';').join('/')+'）');
+  if(tier.准备度加成) p.push('项目准备度 +'+tier.准备度加成);
+  if(tier.冷却减免) p.push('失败冷却 -'+tier.冷却减免+' 年');
+  if(tier.副业收益加成) p.push('副业收益 +'+Math.round(tier.副业收益加成*100)+'%');
+  if(tier.压力年减) p.push('压力 -'+tier.压力年减+'/年'+(tier.压力年减条件==='高压'?'（仅年初压力 >'+(SNAPSHOT.params.PRESSURE_HIGH||70)+' 时）':''));
+  return p.join(' · ');
+}
+
+function npcHTML(){
+  const age=game.state.age, s=game.state;
+  const rows=SNAPSHOT.npcs.map(npc=>{
+    const active=Engine.npcActiveAt(SNAPSHOT,npc,age);
+    const favor=s.npcFavor[npc.NPCID]||0;
+    const tier=Engine.npcTierAt(SNAPSHOT,npc.NPCID,favor);
+    const fx=npcFxDesc(tier);
+    const fixed=npc.固定好感!=null;
+    const max=SNAPSHOT.params.NPC_AFFECTION_MAX||100;
+    const sub=fixed?'固定好感':esc(npc.性格);
+    return `<div class="npc-row ${active?'':'off'}">
+      <div class="npc-name">${esc(npc.名称)}<small>${esc(npc.阶段)} · ${sub}</small></div>
+      <div class="npc-mid">
+        <div class="npc-bar"><i style="width:${Math.min(100,favor)}%"></i></div>
+        <div class="npc-meta"><span>${tier?esc(tier.档位名):'初识'}${active?'':'（不在册）'}</span><span>${esc(npc.好感档位)}</span></div>
+        <div class="npc-fx ${fx?'':'none'}">${fx?'效果：'+fx:(active?(fixed?'固定好感无成长':'当前档位无被动效果'):'阶段已过，被动失效')}</div>
+      </div>
+      <div class="npc-val"><b>${Math.round(favor)}</b><div style="font-size:9px;color:var(--muted)">/${max}</div></div>
+    </div>`;
+  }).join('');
+  const hint=SNAPSHOT.params.NPC_BASE_GAIN!=null
+    ? `社交 ≥5% 时每位在册 NPC 独立掷 D-SOCIAL：好感 +${SNAPSHOT.params.NPC_BASE_GAIN}×(社交/10%)×骰倍率×效率×沟通系数；6 点直接进下一档（每人一次）；不社交不涨。`
+    : '';
+  return `<div class="card">
+    <div class="card-title">NPC 好感（独立成长 · 档位被动 / 主动兑现）</div>
+    ${rows}
+    <div class="notice" style="margin:10px 0 0">${hint}</div>
+  </div>`;
+}
+
+function tierHTML(){
+  const cur=game.state.pending.tierId;
+  return `<div class="card">
+    <div class="card-title">消费档位（影响基础账单/压力/社交）</div>
+    <div class="seg">
+      ${Object.values(SNAPSHOT.tiers).map(t=>
+        `<button class="${cur===t.档位ID?'active':''}" data-tier="${t.档位ID}"><b>${esc(t.名称)}</b>账单×${t.账单系数}<br>${t.压力变化?('压力 '+(t.压力变化>0?'+':'')+t.压力变化):'压力不变'}</button>`
+      ).join('')}
+    </div>
+  </div>`;
+}
+
+function settleHTML(){
+  const chk=game.canSettle();
+  return `<button class="btn btn-primary" id="settleBtn" ${chk.ok?'':'disabled'}>
+    ${chk.ok?('结算 '+game.state.age+' 岁这一年'):esc(chk.reason)}</button>`;
+}
+
+function resultHTML(r){
+  const y=r.year;
+  const diceHTML=y.rolls.map(d=>`<div class="dice"><small>${esc(d.group)}</small><span class="pt">${d.point}${d.bonus?'<sup style="font-size:8px">+</sup>':''}</span></div>`).join('');
+  const goals=r.newlyAchieved.map(g=>`<div class="goal-toast">🎯 达成目标：${esc(g.目标名称)}（${esc(g.目标ID)}）</div>`).join('');
+  const npcDelta=Object.keys(y.npcGains||{}).map(id=>{
+    const npc=SNAPSHOT.npcs.find(n=>n.NPCID===id); const d=y.npcGains[id];
+    const tier=Engine.npcTierAt(SNAPSHOT,id,game.state.npcFavor[id]||0);
+    return `<span class="tag ${d>=0?'tag-green':'tag-red'}" style="margin:0 4px 4px 0">${esc(npc?npc.名称:id)} ${d>0?'+':''}${d}${tier?' → '+esc(tier.档位名):''}</span>`;
+  }).join('');
+  const tierUps=(y.npcTierUps||[]).map(u=>`<div class="goal-toast" style="background:var(--purple-soft);border-color:#CFC6E0;color:var(--purple)">🤝 关系进阶：${esc(u.name)} → ${esc(u.tier)}（好感 ${u.threshold}）</div>`).join('');
+  const ledgerHTML=y.ledger.map(l=>{
+    const kind=['income','expense','debt','refund','promo'].includes(l.kind)?l.kind:'neutral';
+    const val=l.value===0?'<span class="v neutral">—</span>':`<span class="v ${kind}">${l.value>0?'+':''}${fmtMoney(l.value)}</span>`;
+    return `<div class="ledger-item"><span class="l">${esc(l.label)}</span>${val}</div>`;
+  }).join('');
+  const s=game.state;
+  const diff=r.stateDiff;
+  const statCell=(k,label,val,d)=>{
+    const dd=d==null?'':(d>0?`<div class="delta up">+${Math.round(d*100)/100}</div>`:d<0?`<div class="delta down">${Math.round(d*100)/100}</div>`:'');
+    return `<div class="stat-cell"><div class="k">${label}</div><div class="v">${val}</div>${dd}</div>`;
+  };
+  return `${tierUps}${goals}<div class="card">
+    <div class="card-title">${y.age} 岁结算明细</div>
+    ${diceHTML?`<div class="dice-row">${diceHTML}</div>`:''}
+    <div class="ledger">${ledgerHTML}</div>
+    <div class="stat-grid">
+      ${statCell('p','压力',Math.round(y.pressure),diff.pressure)}
+      ${statCell('a','学业',Math.round(y.academic),diff.academic)}
+      ${statCell('n','人脉',Math.round(y.network),diff.network)}
+      ${statCell('c','沟通',y.comm.toFixed(1),diff.comm)}
+      ${statCell('cr','创作',y.creation.toFixed(1),diff.creation)}
+      ${statCell('i','年收入',fmtMoney(y.income),null)}
+      ${statCell('b','年账单',fmtMoney(y.bills),null)}
+      ${statCell('nw','净资产',fmtMoney(y.net),null)}
+    </div>
+    ${npcDelta?`<div style="margin-top:10px"><div class="card-title" style="margin-bottom:6px">NPC 好感变化</div>${npcDelta}</div>`:''}
+  </div>
+  <button class="btn btn-amber" id="nextBtn">${r.finished?'查看本代结算':'进入 '+(y.age+1)+' 岁 →'}</button>`;
+}
+
+/* ---------- 事件绑定 ---------- */
+function bindGrid(){
+  document.querySelectorAll('.opt:not(.disabled)').forEach(el=>{
+    el.onclick=()=>{
+      const r=game.chooseOption(el.dataset.event,el.dataset.opt);
+      if(!r.ok) toast(r.reason); renderAll();
+    };
+  });
+  document.querySelectorAll('.step-btn').forEach(el=>{
+    el.onclick=()=>{
+      const key=el.dataset.key;const a=game.state.pending.allocation;
+      const step=SNAPSHOT.params.ALLOC_STEP;
+      let v=a[key]+(el.dataset.act==='plus'?step:-step);
+      game.setAllocation(key,v);renderAll();
+    };
+  });
+  document.querySelectorAll('.preset-btn').forEach(el=>{
+    el.onclick=()=>{
+      const p=el.dataset.preset;const a=game.state.pending.allocation;
+      const presets={
+        student:{learn:.60,job:0,side:.15,rest:.10,social:.15},
+        adult:{learn:0,job:.50,side:.20,rest:.15,social:.15},
+        rest:{learn:0,job:0,side:0,rest:1,social:0},
+      };
+      Object.keys(presets[p]).forEach(k=>game.setAllocation(k,presets[p][k]));
+      renderAll();
+    };
+  });
+  document.querySelectorAll('[data-tier]').forEach(el=>{
+    el.onclick=()=>{game.setTier(el.dataset.tier);renderAll();};
+  });
+  const btn=document.getElementById('settleBtn');
+  if(btn) btn.onclick=()=>{
+    const r=game.settle();
+    if(!r.ok){toast(r.reason);return;}
+    lastResult=r;showResult=true;renderAll();
+  };
+}
+function bindResult(){
+  const b=document.getElementById('nextBtn');
+  if(b) b.onclick=()=>{showResult=false;lastResult=null;renderAll();};
+}
+
+/* ---------- 世代结算 / 家族结算（19.17 CORE-17） ---------- */
+function showGenerationEnd(){
+  const rep = family.onGenerationEnd();
+  if(!rep) return;
+  document.querySelectorAll('.modal-mask').forEach(e=>e.remove());
+  if(rep.isLast && rep.familySummary){ showFamilyEnd(rep); return; }
+  const s=game.state;
+  const endingId=rep.endingId;
+  const codexRow=SNAPSHOT.codex.find(c=>c.target_id===endingId)||{名称:rep.endingName||'退休',解锁条件:''};
+  const goals=Array.from(s.goalsAchieved).map(id=>SNAPSHOT.goals.find(g=>g.目标ID===id)).filter(Boolean);
+  const emoji={'E-ENDING-01':'🌙','E-ENDING-02':'🏠','E-ENDING-03':'🏢','E-ENDING-04':'💎','E-ENDING-05':'👑','E-ENDING-06':'💰'}[endingId]||'🌙';
+  const nextGen=rep.generation+1;
+  const nextName=['','一','二','三'][nextGen]||String(nextGen);
+  const drawsHTML=rep.draws.length
+    ? rep.draws.map(d=>`<span class="chip">${esc(d.name)} Lv.${d.level}</span>`).join('')
+    : '<span class="chip gray">未达 2000 万门槛，本次无传家宝</span>';
+  const newCodexHTML=rep.newCodex.map(id=>`<span class="chip gray">${esc(id)}</span>`).join('');
+  const mask=document.createElement('div');mask.className='modal-mask';
+  mask.innerHTML=`<div class="modal">
+    <div class="ending-emoji">${emoji}</div>
+    <h2>第 ${rep.generation} 代 · ${esc(codexRow.名称)}</h2>
+    <div class="ending-id">${esc(endingId||'')} · 60 岁退休结算</div>
+    <p>结局区间：${esc(codexRow.解锁条件)}</p>
+    <div class="final-stats">
+      <div class="fstat"><div class="k">本代退休净资产</div><div class="v">${fmtMoney(rep.net)}</div></div>
+      <div class="fstat"><div class="k">家族累计（预览）</div><div class="v">${fmtMoney(rep.familyTotal)}</div></div>
+      <div class="fstat"><div class="k">家族传承榜</div><div class="v">${rep.familyQualified?'获得资格 ✓':'未获资格'}</div></div>
+      <div class="fstat"><div class="k">公平轮回榜</div><div class="v">${rep.fairQualified?'获得资格 ✓':(rep.generation===1?'未获资格':'仅第一代可获')}</div></div>
+    </div>
+    <h3>赠予下一代的传家宝（按本代退休净资产抽取）</h3>
+    <div class="chip-list">${drawsHTML}</div>
+    ${newCodexHTML?`<h3>新解锁图鉴（账号级永久保留）</h3><div class="chip-list">${newCodexHTML}</div>`:''}
+    <h3>达成目标（${goals.length}/12）</h3>
+    <div class="chip-list">${goals.map(g=>`<span class="chip">${esc(g.目标ID)} ${esc(g.名称)}</span>`).join('')||'<span class="chip gray">本代无达成</span>'}</div>
+    <div class="notice" style="margin-top:14px">进入第${nextName}代：现金 / 负债 / 人脉 / 技能 / NPC 关系清零，仅继承传家宝（仅在二三代生效）；每代仍须玩到 60 岁退休。</div>
+    <button class="btn btn-primary" style="margin-top:6px" id="modalNextGen">进入第${nextName}代 →</button>
+  </div>`;
+  document.body.appendChild(mask);
+  document.getElementById('modalNextGen').onclick=()=>{
+    family.startNextGeneration(); game=family.game;
+    lastResult=null; showResult=false;
+    mask.remove(); renderAll();
+  };
+}
+
+function showFamilyEnd(rep){
+  const sum=rep.familySummary;
+  const genRows=sum.generations.map(g=>`<div class="gen-row"><span>第 ${g.generation} 代 · ${esc(g.endingName||'')}</span><b>${fmtMoney(g.net)}</b></div>`).join('');
+  const heirloomHTML=sum.archivedHeirlooms.length
+    ? sum.archivedHeirlooms.map(h=>`<span class="chip gray">${esc(h.name)} Lv.${h.level}（已归档）</span>`).join('')
+    : '<span class="chip gray">无可归档传家宝</span>';
+  const codexIds=family.accountCodexIds();
+  const mask=document.createElement('div');mask.className='modal-mask';
+  mask.innerHTML=`<div class="modal">
+    <div class="ending-emoji">🏯</div>
+    <h2>家族 #${sum.familyNo} · 三代结算</h2>
+    <div class="ending-id">CORE-17 · 三代退休后按总和正式结算</div>
+    <h3 style="margin-top:6px">三代成绩</h3>
+    ${genRows}
+    <div class="final-stats">
+      <div class="fstat"><div class="k">家族总分（三代总和）</div><div class="v">${fmtMoney(sum.total)}</div></div>
+      <div class="fstat"><div class="k">段位（非榜单）</div><div class="v">${esc(sum.tier)}</div></div>
+      <div class="fstat"><div class="k">家族传承榜</div><div class="v">${sum.familyQualified?'获得资格 ✓':'未获资格'}</div></div>
+      <div class="fstat"><div class="k">公平轮回榜</div><div class="v">${sum.fairQualified?'获得资格 ✓':'未获资格'}</div></div>
+    </div>
+    <p style="margin-bottom:10px">${sum.familyQualified?'家族榜：任一代退休净资产 ≥ 1 亿，按三代退休净资产总和排名。':'家族榜需三代中任一代退休净资产 ≥ 1 亿；本家族未达线，仅参与段位定级。'}${sum.fairQualified?'公平榜：第一代无传承破亿 ✓。':'公平榜仅记录第一代无传承破亿成绩。'}</p>
+    <h3>已归档传家宝（新家族不可再用）</h3>
+    <div class="chip-list">${heirloomHTML}</div>
+    <h3>账号图鉴（跨家族永久保留 · ${codexIds.length}）</h3>
+    <div class="chip-list">${codexIds.map(id=>`<span class="chip">${esc(id)}</span>`).join('')||'<span class="chip gray">无</span>'}</div>
+    ${rep.collectionSettle?`<h3>收藏点数结算（账号级永久 · V0.7.1）</h3>
+    <div style="background:var(--bg);border-radius:10px;padding:10px 12px;margin-bottom:10px">
+      ${collectionSettleHTML(rep.collectionSettle)}
+      <div class="coll-line"><span>本次新解锁外观（${rep.collectionSettle.newCosmetics.length} 件）</span><span style="text-align:right;max-width:62%">${rep.collectionSettle.newCosmetics.length?rep.collectionSettle.newCosmetics.map(c=>esc(c.name)).join('、'):'无（重复外观已转点数）'}</span></div>
+      <div class="coll-line"><span><b>当前余额 / 收集榜分数</b></span><span><b>${rep.collectionPoints} 点 · ${rep.collectionSettle.collectionScore} 分</b></span></div>
+    </div>
+    <button class="btn btn-ghost" style="margin-bottom:8px" id="modalCollectBtn">打开收藏馆（三榜 / 外观图鉴 / 商店）→</button>`:''}
+    <div class="notice" style="margin-top:14px">开启全新家族：财富 / 负债 / 人脉 / 技能 / NPC 关系 / 当前增益传家宝全部清空；图鉴、结局记录、收藏点数、外观图鉴、已购展示物与收集榜永久保留。</div>
+    <button class="btn btn-primary" style="margin-top:6px" id="modalNewFamily">开启全新家族 →</button>
+  </div>`;
+  document.body.appendChild(mask);
+  const mc=document.getElementById('modalCollectBtn');
+  if(mc) mc.onclick=()=>{ mask.remove(); openCollection(); };
+  document.getElementById('modalNewFamily').onclick=()=>{
+    family.startNewFamily(); game=family.game;
+    lastResult=null; showResult=false;
+    mask.remove(); renderAll();
+  };
+}
+
+/* ---------- 履历抽屉 ---------- */
+function openHistory(){
+  const years=game.state.years;
+  const mask=document.createElement('div');mask.className='sheet-mask';
+  const sheet=document.createElement('div');sheet.className='sheet';
+  sheet.innerHTML=`<div class="sheet-handle"></div>
+    <div class="card-title" style="margin-bottom:12px">第 ${family.state.generation} 代 · 人生履历（${years.length} 年）</div>
+    ${years.map(y=>`<div class="hist-item">
+      <div class="h-top"><span>${y.age} 岁 · ${esc(y.stage)}</span><span style="color:${y.net>=0?'var(--green)':'var(--red)'}">${fmtMoney(y.net)}</span></div>
+      <div class="h-body">学${Math.round(y.allocation.learn*100)}% 工${Math.round(y.allocation.job*100)}% 副${Math.round(y.allocation.side*100)}% 休${Math.round(y.allocation.rest*100)}% 社${Math.round(y.allocation.social*100)}%
+      <br>压力${Math.round(y.pressure)}（效率${Math.round(y.efficiency*100)}%）· 收入${fmtMoney(y.income)} 账单${fmtMoney(y.bills)}${y.promoHit?' · 晋升':''}${y.activeProject?' · 项目中':''}</div>
+    </div>`).join('')||'<div class="notice">还没有履历记录。</div>'}`;
+  document.body.appendChild(mask);document.body.appendChild(sheet);
+  const close=()=>{mask.remove();sheet.remove();};
+  mask.onclick=close;
+}
+
+/* ---------- 19.19 收藏闭环：点数 / 三榜 / 外观图鉴 / 商店 ---------- */
+function collectionSettleHTML(cs){
+  const p = SNAPSHOT.collectionParams || {};
+  const rows=[];
+  rows.push(`<div class="coll-line"><span>结算基础档（${esc(cs.tierId||'-')}）</span><span class="pts">+${cs.basePoints}</span></div>`);
+  rows.push(`<div class="coll-line"><span>重复外观转化（${cs.dupDetails.length} 件次）</span><span class="pts">+${cs.dupPoints}</span></div>`);
+  rows.push(`<div class="coll-line"><span>满级溢出（${cs.overflowCount} 件 × ${(SNAPSHOT.collectionOverflow||{}).pointPerItem||18}）</span><span class="pts">+${cs.overflowPoints}</span></div>`);
+  cs.qualifyDetails.forEach(q=>{
+    rows.push(`<div class="coll-line"><span>${q.rank==='FAIR_RANK'?'公平轮回榜':'家族传承榜'}首次资格纪念</span><span class="pts">+${q.points}</span></div>`);
+  });
+  rows.push(`<div class="coll-line"><span><b>实发收藏点数</b>${cs.capped?`（原始 ${cs.raw}，触顶 ${p.FAMILY_POINT_CAP}）`:''}</span><span class="pts">+${cs.gained}</span></div>`);
+  return rows.join('');
+}
+
+function collectionHTML(){
+  const col=family.collection, st=col.state;
+  const sc=family.collectionScore();
+  const m=family.summary();
+  const cp=SNAPSHOT.collectionParams||{};
+  const cosList=SNAPSHOT.collectionCosmetics||[];
+  const shopList=SNAPSHOT.collectionShop||[];
+  const shopOpen=col.shopUnlocked();
+  const famHist=family.state.archivedFamilies||[];
+  const bestTotal=famHist.reduce((mx,f)=>Math.max(mx,f.total||0),0);
+  const fairEver=famHist.some(f=>f.fairQualified)||family.state.fairQualified;
+  const famEver=famHist.some(f=>f.familyQualified)||family.state.familyQualified;
+  const gen1Net=family.state.history.length?family.state.history[0].net:null;
+  const catRows=sc.categories.map(c=>`<div class="coll-cat">
+      <span>${esc(c.name)}</span><span>${c.acquired}/${c.total}</span><span>${Math.round(c.ratio*100)}%</span><span>${c.base}</span><span class="sub">+${c.bonus}</span>
+    </div>`).join('');
+  const cosHTML=cosList.map(c=>{
+    const own=st.accountCosmetics[c.id];
+    return `<span class="cos-chip ${own?'owned ':''}${c.rarity==='EPIC'?'epic':''}">${esc(c.name)}${own?' · 家族#'+own.firstFamily:''}</span>`;
+  }).join('');
+  const shopHTML=shopList.map(it=>{
+    const owned=st.shopOwned[it.id];
+    const colored=st.shopColored[it.id];
+    let action;
+    if(owned){
+      action = colored
+        ? '<span class="tag tag-green">已解锁配色</span>'
+        : `<button class="btn btn-ghost btn-sm" onclick="collectColor('${it.id}')">配色 ${(SNAPSHOT.collectionColor||{}).price||20} 点</button>`;
+    } else {
+      const can=shopOpen && st.points>=it.price;
+      action = `<button class="btn ${can?'btn-primary':'btn-ghost'} btn-sm" onclick="collectBuy('${it.id}')">${it.price} 点兑换</button>`;
+    }
+    return `<div class="shop-item">
+      <div class="si-main"><div class="si-name">${esc(it.name)}${owned?' <span class="tag tag-green">已拥有</span>':''}</div>
+      <div class="si-sub">${esc(it.itemType)} · ${it.price} 点 · ${col.shopRarity(it)}${owned?' · 家族#'+owned.familyNo+' 购入':''}</div></div>
+      ${action}
+    </div>`;
+  }).join('');
+  return `<div class="modal">
+    <div class="ending-emoji">🗃️</div>
+    <h2>收藏馆</h2>
+    <div class="ending-id">账号级永久保留 · 点数只能兑换展示物，不影响净资产与两榜数值</div>
+    <div class="final-stats">
+      <div class="fstat"><div class="k">当前收藏点数</div><div class="v">${st.points}</div></div>
+      <div class="fstat"><div class="k">累计获得 / 已用</div><div class="v">${st.totalEarned} / ${st.totalSpent}</div></div>
+      <div class="fstat"><div class="k">已结算家族</div><div class="v">${st.familiesSettled} 个</div></div>
+      <div class="fstat"><div class="k">收集榜分数</div><div class="v">${sc.score}</div></div>
+    </div>
+
+    <h3>三榜速览</h3>
+    <div class="coll-line"><span><b>公平轮回榜</b>（仅第一代无传承破亿）</span><span>${fairEver?'已获资格 ✓':'未获资格'}${gen1Net!=null?' · 第一代 '+fmtMoney(gen1Net):''}</span></div>
+    <div class="coll-line"><span><b>家族传承榜</b>（任一代破亿获资格，三代退休按总和结算）</span><span>${famEver?'已获资格 ✓':'待破亿'}${bestTotal?' · 最高家族 '+fmtMoney(bestTotal):''}</span></div>
+    <div class="coll-line"><span><b>收集榜</b>（A+C：首次收藏成就分 + 类别完成度加成）</span><span>${sc.score} 分 · 外观 ${Object.keys(st.accountCosmetics).length}/${cosList.length} · 商店 ${Object.keys(st.shopOwned).length}/${shopList.length}</span></div>
+    <div class="notice" style="margin-top:8px">点数余额、累计获得、重复外观转化与兑换消费均不计入收集榜（CB-02/03/05）；余额不足或兑换失败不会扣点。</div>
+
+    <h3>收集榜明细（点数为货币，不入榜）</h3>
+    <div class="coll-cat head"><span>类别</span><span>收集</span><span>完成率</span><span>首获分</span><span>加成</span></div>
+    ${catRows}
+    <div class="coll-line" style="margin-top:4px"><span><b>收集榜总分</b></span><span><b>${sc.score} 分</b></span></div>
+
+    <h3>外观图鉴（传家宝外观 ${cosList.length} 件 · 已有 ${Object.keys(st.accountCosmetics).length}）</h3>
+    <div class="cos-grid">${cosHTML}</div>
+    <div class="notice" style="margin-top:8px">本次家族结算时，传家宝历代最高等级达到 1/2/3 级 → 授予纹样/徽章/典藏摆件；首次只进图鉴不发点，第 2 次起按稀有度单价 × 递减系数转化为收藏点数（重复转化亦不计入收集分）。</div>
+
+    <h3>收藏商店（8 件常驻 · 合计 430 点 · 仅展示无数值）</h3>
+    ${shopOpen?'<div class="notice">商店已开放：当前余额 '+st.points+' 点。已购展示物可再花 '+((SNAPSHOT.collectionColor||{}).price||20)+' 点解锁一次第二配色/镀金。</div>':'<div class="notice">商店尚未开放：完成第 1 个家族三代退休结算并进入第 '+((cp.SHOP_OPEN_AFTER_FAMILY_INDEX)||2)+' 个家族后可购买（CP-03）。</div>'}
+    ${shopHTML}
+
+    <button class="btn btn-ghost" id="collectClose">关闭</button>
+  </div>`;
+}
+
+function openCollection(){
+  document.querySelectorAll('.modal-mask').forEach(e=>e.remove());
+  const mask=document.createElement('div');mask.className='modal-mask';
+  mask.innerHTML=collectionHTML();
+  document.body.appendChild(mask);
+  const closeBtn=document.getElementById('collectClose');
+  if(closeBtn) closeBtn.onclick=()=>{ mask.remove(); if(game.state.finished) renderAll(); };
+}
+function collectBuy(id){
+  const r=family.collection.buyShopItem(id);
+  if(!r.ok){ toast(r.reason); return r; }
+  toast('已兑换：'+r.item.name+'（剩余 '+r.balance+' 点）');
+  openCollection();
+  renderFamilyBar();
+  return r;
+}
+function collectColor(id){
+  const r=family.collection.buyColor(id);
+  if(!r.ok){ toast(r.reason); return r; }
+  toast('已解锁第二配色（剩余 '+r.balance+' 点）');
+  openCollection();
+  renderFamilyBar();
+  return r;
+}
+
+/* ---------- 启动 ---------- */
+function startGame(seed){
+  if(seed==null){
+    const v=document.getElementById('seedInput').value;
+    seed=v?parseInt(v):Math.floor(Math.random()*1e9);
+  }
+  family=Family.createFamily(SNAPSHOT,{seed});
+  game=family.game;
+  lastResult=null;showResult=false;
+  document.querySelectorAll('.modal-mask,.sheet-mask').forEach(e=>e.remove());
+  document.querySelectorAll('.sheet').forEach(e=>e.remove());
+  renderAll();
+}
+document.getElementById('restartBtn').onclick=()=>startGame();
+document.getElementById('histBtn').onclick=()=>openHistory();
+document.getElementById('collectBtn').onclick=()=>openCollection();
+/* 一键自动演示：自动选第一个可用选项 + 均衡分配，自动推进完整三代家族到家族结算 */
+document.getElementById('autoBtn').onclick=()=>{
+  let guard=0;
+  while(family.state.phase!=='familyEnded' && guard++<20){
+    while(!family.game.state.finished){
+      game=family.game;
+      game.currentEvents().forEach(ev=>{
+        const ids=Object.keys(SNAPSHOT.options)
+          .filter(k=>k.startsWith(ev.事件ID+'|')).sort();
+        for(const k of ids){
+          if(game.chooseOption(ev.事件ID,k.split('|')[1]).ok) break;
+        }
+      });
+      const a=game.state.age<=21
+        ?{learn:.6,job:0,side:.15,rest:.1,social:.15}
+        :{learn:0,job:.5,side:.2,rest:.15,social:.15};
+      Object.keys(a).forEach(k=>game.setAllocation(k,a[k]));
+      const r=game.settle();
+      if(!r.ok){toast('演示中断：'+r.reason);return;}
+    }
+    family.onGenerationEnd();
+    if(family.state.phase==='genEnded'){ family.startNextGeneration(); game=family.game; }
+  }
+  lastResult=null;showResult=false;renderAll();
+};
+document.getElementById('seedInput').onkeydown=e=>{if(e.key==='Enter')startGame();};
+startGame(20260601);
+</script>
+</body>
+</html>

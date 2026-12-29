@@ -1,0 +1,9 @@
+﻿item_id,season_id,category,name_placeholder,rarity,price_points,listing_type,return_pool,status
+S1-CARD-01,RANK_SEASON_S1,profile_card,赛季名片·基础纹样,common,25,season_limited,annual,draft
+S1-COLOR-01,RANK_SEASON_S1,color_pattern,族谱配色包·一季,common,45,season_limited,annual,draft
+S1-TITLE-01,RANK_SEASON_S1,title,赛季纪念称号（无属性）,rare,60,season_limited,annual,draft
+S1-ARCHIVE-01,RANK_SEASON_S1,archive_template,家族档案模板·年鉴,rare,95,season_limited,annual,draft
+S1-TREE-01,RANK_SEASON_S1,genealogy_theme,族谱主题·时节,epic,120,season_limited,annual,draft
+S1-HALL-01,RANK_SEASON_S1,memorial_hall,纪念馆展位主题,epic,180,season_limited,annual,draft
+S1-CARD-02,RANK_SEASON_S1,profile_card,动态结算名片,legendary,260,season_limited,annual,draft
+S1-TREE-02,RANK_SEASON_S1,genealogy_theme,限定族谱典藏主题,legendary,380,season_limited,annual,draft

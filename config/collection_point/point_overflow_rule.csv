@@ -1,0 +1,2 @@
+﻿rule_id,trigger_event,condition,point_formula,grant_scope,idempotency_template,remark
+point_overflow_max_level,ON_FAMILY_SETTLEMENT_COMMITTED,本次结算某传家宝达到OVERFLOW_LEVEL(3级),OVERFLOW_POINT_PER_ITEM(18) × 达到条件的传家宝件数,按 settlement_id + heirloom_id 逐件发放,point:{settlement_id}:overflow:{heirloom_id},功能等级不跨家族继承，V0.7.1把“本次结算达到3级”抽象为溢出事件；若后续改为账号级满级碎片，需收紧触发条件。

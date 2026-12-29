@@ -1,0 +1,2 @@
+﻿option_id,target_scope,price,purchase_limit,unlock_condition,simulation_policy,remark
+color_second_palette,ALL_POINT_SHOP_ITEMS,20,PER_ITEM_ONCE,拥有对应商店展示物（purchase_limit=ONCE_PER_ACCOUNT 已购买）,V0.7.1参考模型为度量主兑换集齐速度，将配色消费推迟到8件全部集齐后；未集齐账号不产生配色支出（CP-05）。,正式规则建议拥有即可购买；玩家提前消费会延后集齐，属于正常选择，不做强制拦截。

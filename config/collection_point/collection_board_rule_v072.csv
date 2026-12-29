@@ -1,0 +1,8 @@
+﻿rule_id,board,metric,included,score_mode,first_only,dedup_key,note
+CB-01,main_collection,首次图鉴/结局/事件/NPC完成度,YES,use_v06_score,YES,target_id,沿用V0.6收集榜评分，只计首次完成
+CB-02,main_collection,收藏点数当前余额,NO,not_scored,-,-,货币余额不是收集完成度，且会惩罚消费
+CB-03,main_collection,累计获得收藏点数,NO,not_scored,-,-,避免重复刷结算与家族时长污染收集榜
+CB-04,main_collection,首次购买/解锁商店外观,CONDITIONAL,one_time_achievement,YES,cosmetic_id,一次性成就分；若V0.6图鉴已计同一cosmetic_id则去重
+CB-05,main_collection,重复外观转化点数,NO,not_scored,-,-,属于重复收集的经济回收，不重复计收集分
+CB-06,profile_display,累计点数/收藏等级/集齐件数/赛季完成度,DISPLAY_ONLY,badge_or_title,-,-,仅个人页与名片展示，不进主榜
+CB-07,season_collection_board_optional,赛季首次解锁/限定完成度/赛季获得点数,STANDBY,independent_season_rank,PER_SEASON,season_id+target_id,B方案备选；启用需独立榜、独立season_id与评审，不与主收集榜混算

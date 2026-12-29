@@ -1,0 +1,4 @@
+﻿rarity,required_heirloom_level,base_point,occurrence_scope,factor_2nd,factor_3rd,factor_4th_plus,rounding,idempotency_template,remark
+COMMON,1,6,LIFETIME_PER_COSMETIC_ID,1.00,0.70,0.45,HALF_UP,point:{settlement_id}:{cosmetic_id}:DUP:{occurrence_no},L1纹样；账号首次获得只进图鉴/库存，不发点。
+RARE,2,15,LIFETIME_PER_COSMETIC_ID,1.00,0.70,0.45,HALF_UP,point:{settlement_id}:{cosmetic_id}:DUP:{occurrence_no},L2徽章。
+EPIC,3,36,LIFETIME_PER_COSMETIC_ID,1.00,0.70,0.45,HALF_UP,point:{settlement_id}:{cosmetic_id}:DUP:{occurrence_no},L3典藏摆件。
